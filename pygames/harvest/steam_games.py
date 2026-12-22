@@ -43,6 +43,7 @@ class SteamGamesSource(PaginatedJSONSource):
     def __init__(self, **kw):
         super().__init__(**kw)
         self.enrich = False
+        self._seen: set = set()
         self._detail_throttle = Throttle(min_delay=1.0)
 
     @classmethod
@@ -59,8 +60,8 @@ class SteamGamesSource(PaginatedJSONSource):
     def _fetch_detail(self, appid: int) -> Optional[Dict[str, Any]]:
         """Store details of *appid*, or ``None`` if the store has none.
 
-        A refused or failed request is repeated. If it stays refused this
-        raises, so the page is not saved and the next run asks again.
+        A refused or failed request, or a server error, is repeated. If it
+        stays, this raises and the next run asks again.
         """
         for attempt in range(1, DETAIL_ATTEMPTS + 1):
             self._detail_throttle.wait()
@@ -70,7 +71,7 @@ class SteamGamesSource(PaginatedJSONSource):
                     params={"appids": appid, "cc": "us", "l": "en"},
                     timeout=20,
                 )
-                if resp.status_code not in (403, 429):
+                if resp.status_code not in (403, 429) and resp.status_code < 500:
                     if resp.status_code != 200:
                         LOG.warning("[%s] no details for %s: HTTP %s",
                                     self.name, appid, resp.status_code)
@@ -106,7 +107,7 @@ class SteamGamesSource(PaginatedJSONSource):
         row["short_description"] = d.get("short_description")
 
     def map_row(self, appid: str, d: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-        price_raw = d.get("price") or "0"
+        price_raw = d.get("price")
         try:
             price_usd = int(price_raw) / 100
         except (ValueError, TypeError):
@@ -149,10 +150,17 @@ class SteamGamesSource(PaginatedJSONSource):
         rows = []
         for appid, entry in data.items():
             row = self.map_row(appid, entry)
-            if row is None:
+            # a saved game needs no details again
+            if row is None or str(row["steam_appid"]) in self._seen:
                 continue
             if self.enrich:
-                detail = self._fetch_detail(row["steam_appid"])
+                try:
+                    detail = self._fetch_detail(row["steam_appid"])
+                except RuntimeError:
+                    if not rows:
+                        raise
+                    # save what is done; the same page then starts at this game
+                    return rows, page
                 if detail:
                     self._apply_detail(row, detail)
             rows.append(row)

@@ -82,3 +82,47 @@ def test_a_second_run_fetches_nothing(monkeypatch, tmp_path, cls):
     asked.clear()
     assert cls(delay=0).run(tmp_path) == 1
     assert not asked
+
+
+@pytest.mark.parametrize("entry, price", [
+    ({"price": "0"}, 0.0), ({"price": "999"}, 9.99), ({"price": None}, None), ({}, None),
+])
+def test_only_a_price_of_zero_is_free(entry, price):
+    assert SteamGamesSource().map_row("620", entry)["price_usd"] == price
+
+
+def test_details_are_asked_again_after_a_server_error(monkeypatch):
+    answer(monkeypatch, store([(503, None), FREE]))
+    rows, _ = enriched().fetch(0)
+    assert rows[0]["type"] == "game"
+
+
+def test_no_details_in_the_store_is_a_skip(monkeypatch, tmp_path):
+    asked = answer(monkeypatch, store([(200, {"620": {"success": False}})]))
+    assert enriched().run(tmp_path) == 1
+    assert len([url for url in asked if "appdetails" in url]) == 1
+
+
+def test_a_lasting_server_error_resumes_at_the_game(monkeypatch, tmp_path):
+    status = {"2": 503}
+
+    def reply(url):
+        if "steamspy" in url:
+            games = {i: {"appid": int(i), "price": "0"} for i in ("1", "2")}
+            return 200, games if "page=0" in url else {}
+        appid = url.split("appids=")[1].split("&")[0]
+        return status.get(appid, 200), {appid: {"success": True, "data": {"type": "game"}}}
+
+    asked = answer(monkeypatch, reply)
+    with pytest.raises(RuntimeError, match="HTTP 503"):
+        enriched().run(tmp_path)
+    data = tmp_path / "steam_games.jsonl"
+    assert [json.loads(line)["steam_appid"] for line in data.read_text().splitlines()] == [1]
+    assert json.loads((tmp_path / "steam_games_checkpoint.json").read_text())["cursor"] == 0
+
+    status.clear()
+    asked.clear()
+    assert enriched().run(tmp_path) == 2
+    assert [url.split("appids=")[1][0] for url in asked if "appdetails" in url] == ["2"]
+    rows = [json.loads(line) for line in data.read_text().splitlines()]
+    assert [(row["steam_appid"], row["type"]) for row in rows] == [(1, "game"), (2, "game")]
