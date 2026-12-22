@@ -32,8 +32,6 @@ def test_rawg_games_map_row_schema():
         "tags": [{"name": "Singleplayer", "language": "eng"},
                  {"name": "Multijoueur", "language": "fra"}],
         "stores": [{"store": {"name": "Steam"}}],
-        "developers": [{"name": "Rockstar North"}],
-        "publishers": [{"name": "Rockstar Games"}],
         "background_image": "http://example.com/img.jpg",
     }
     row = src.map_row(g)
@@ -47,7 +45,7 @@ def test_rawg_games_map_row_schema():
     assert set(row) == {
         "rawg_id", "slug", "name", "released", "metacritic", "rating",
         "rating_top", "ratings_count", "esrb_rating", "genres", "platforms",
-        "tags", "stores", "developers", "publishers", "background_image",
+        "tags", "stores", "background_image",
         "entity_type",
     }
 

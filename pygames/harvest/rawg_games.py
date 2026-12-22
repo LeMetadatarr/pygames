@@ -63,8 +63,6 @@ class RAWGGamesSource(PaginatedJSONSource):
             "platforms": platforms,
             "tags": tags[:20],
             "stores": stores,
-            "developers": [d.get("name") for d in (g.get("developers") or []) if d.get("name")],
-            "publishers": [p.get("name") for p in (g.get("publishers") or []) if p.get("name")],
             "background_image": g.get("background_image"),
             "entity_type": "video_game",
         }
