@@ -14,12 +14,49 @@ Run it::
 from __future__ import annotations
 
 import os
+import re
 from typing import Any, Dict, List, Optional
 
+import requests
 from harvestkit.engine import PaginatedJSONSource, register, run_cli
 
 BASE = "https://api.rawg.io/api"
 PAGE_SIZE = 40
+
+
+def _mask(url: str) -> str:
+    return re.sub(r"([?&]key=)[^&#\s'\"]*", r"\1***", url)
+
+
+def _mask_response(response: requests.Response) -> None:
+    for held in (response, *response.history):
+        held.url = _mask(held.url or "")
+        if held.request is not None:
+            held.request.url = _mask(held.request.url or "")
+        if "location" in held.headers:
+            held.headers["location"] = _mask(held.headers["location"])
+
+
+class _KeySession(requests.Session):
+    """A session whose errors and responses do not hold the RAWG key.
+
+    The key is a query parameter, so the engine would log it with the URL.
+    """
+
+    def request(self, method, url, *args, **kwargs):
+        try:
+            response = super().request(method, url, *args, **kwargs)
+        except requests.RequestException as exc:
+            exc.args = (_mask(str(exc)),)
+            # the transport errors underneath quote the URL too
+            exc.__cause__ = exc.__context__ = None
+            if exc.request is not None:
+                exc.request.url = _mask(exc.request.url or "")
+            if exc.response is not None:
+                _mask_response(exc.response)
+            raise
+        _mask_response(response)
+        return response
 
 
 @register
@@ -34,7 +71,14 @@ class RAWGGamesSource(PaginatedJSONSource):
 
     def __init__(self, *, delay: Optional[float] = None) -> None:
         super().__init__(delay=delay)
-        self.api_key = os.environ.get("RAWG_KEY", "")
+        self.api_key = os.environ.get("RAWG_KEY", "").strip()
+
+    def session(self) -> requests.Session:
+        if self._session is None:
+            self._session = _KeySession()
+            self._session.headers.update(
+                {"User-Agent": self.user_agent, "Accept": self.accept})
+        return self._session
 
     def initial_cursor(self) -> int:
         return 1
@@ -63,8 +107,6 @@ class RAWGGamesSource(PaginatedJSONSource):
             "platforms": platforms,
             "tags": tags[:20],
             "stores": stores,
-            "developers": [d.get("name") for d in (g.get("developers") or []) if d.get("name")],
-            "publishers": [p.get("name") for p in (g.get("publishers") or []) if p.get("name")],
             "background_image": g.get("background_image"),
             "entity_type": "video_game",
         }
