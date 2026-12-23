@@ -1,0 +1,102 @@
+[
+ {
+  "url": "https://steamspy.com/api.php",
+  "query": {
+   "request": "all",
+   "page": 0
+  },
+  "status": 200,
+  "body": {
+   "10": {
+    "appid": 10,
+    "name": "Example Game",
+    "developer": "Example Studio",
+    "publisher": "Example Studio",
+    "score_rank": "",
+    "positive": 90,
+    "negative": 10,
+    "owners": "0 .. 20,000",
+    "average_forever": 30,
+    "average_2weeks": 0,
+    "median_forever": 20,
+    "price": "999",
+    "discount": "0",
+    "ccu": 5
+   }
+  }
+ },
+ {
+  "url": "https://store.steampowered.com/api/appdetails",
+  "query": {
+   "appids": 10,
+   "cc": "us",
+   "l": "en"
+  },
+  "status": 200,
+  "body": {
+   "10": {
+    "success": true,
+    "data": {
+     "type": "game",
+     "genres": [
+      {
+       "description": "Action"
+      }
+     ],
+     "is_free": false,
+     "price_overview": {
+      "final": 499
+     },
+     "platforms": {
+      "windows": true,
+      "mac": false,
+      "linux": true
+     }
+    }
+   }
+  }
+ },
+ {
+  "url": "https://api.rawg.io/api/games",
+  "query": {
+   "key": "your-key",
+   "page": 1,
+   "page_size": 40,
+   "ordering": "id"
+  },
+  "status": 200,
+  "body": {
+   "next": null,
+   "results": [
+    {
+     "id": 1,
+     "slug": "example-game",
+     "name": "Example Game",
+     "released": "2020-01-01",
+     "genres": [
+      {
+       "name": "Action"
+      }
+     ],
+     "platforms": [
+      {
+       "platform": {
+        "name": "PC"
+       }
+      }
+     ],
+     "tags": [
+      {
+       "name": "Demo",
+       "language": "eng"
+      },
+      {
+       "name": "Autre",
+       "language": "fra"
+      }
+     ]
+    }
+   ]
+  }
+ }
+]
