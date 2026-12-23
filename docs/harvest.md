@@ -39,7 +39,7 @@ RAWG gives each key its own request limit: see your plan.
 
 ## Key
 
-Get a key from [RAWG](https://rawg.io/apidocs) and set it in `RAWG_KEY`. The harvester writes `***` for the key in its warnings, errors and files. With harvestkit 0.1.4a1 or older, `-v` still writes the key into the debug log ([harvestkit pull request 13](https://github.com/LeMetadatarr/harvestkit/pull/13)).
+Get a key from [RAWG](https://rawg.io/apidocs) and set it in `RAWG_KEY`. The harvester writes `***` for the key in its warnings, errors and files.
 
 ## Examples
 
