@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.3a2](https://github.com/LeMetadatarr/pygames/tree/0.1.3a2) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/pygames/compare/0.1.3a1...0.1.3a2)
+
+**Merged pull requests:**
+
+- docs: README, docs index, navigation and agent hints [\#9](https://github.com/LeMetadatarr/pygames/pull/9) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.3a1](https://github.com/LeMetadatarr/pygames/tree/0.1.3a1) (2026-12-22)
 
 [Full Changelog](https://github.com/LeMetadatarr/pygames/compare/0.1.2a1...0.1.3a1)
