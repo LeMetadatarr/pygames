@@ -39,7 +39,7 @@ RAWG gives each key its own request limit: see your plan.
 
 ## Key
 
-Get a key from [RAWG](https://rawg.io/apidocs) and set it in `RAWG_KEY`. The harvester writes `***` for the key in its warnings, errors and files. With harvestkit 0.1.4a1 or older, `-v` still writes the key into the debug log ([harvestkit pull request 13](https://github.com/LeMetadatarr/harvestkit/pull/13)).
+Get a key from [RAWG](https://rawg.io/apidocs) and set it in `RAWG_KEY`. The harvester writes `***` for the key in its warnings, errors and files.
 
 ## Examples
 
@@ -79,7 +79,7 @@ The `rawg_games` harvester is tested with made-up data only. No run on the live 
 
 Each harvester saves a checkpoint, `<harvester>_checkpoint.json`, after each page. Run the same command to continue. The file holds one row for each game id.
 
-After a complete harvest, a run fetches nothing and names the file to delete, whatever options you give.
+After a complete harvest, a run without `--refresh` fetches nothing and names the file to delete, whatever options you give.
 
 A run does not change rows that the file holds. So `--enrich` adds details only to games that are not in the file. For details on all games, harvest into a new `--output` folder.
 
