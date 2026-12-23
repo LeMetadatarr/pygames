@@ -85,7 +85,7 @@ A run does not change rows that the file holds. So `--enrich` adds details only 
 
 ## Errors
 
-A list request that fails, with a network error or an HTTP error status, is sent 4 times, with waits of 10, 20 and 30 seconds. Then the run stops with the `requests` exception. A run without a RAWG key stops this way with HTTP 401. Run the command again to continue.
+A list request that fails, with a network error or an HTTP error status, is sent 4 times, with waits of 10, 20 and 30 seconds. SteamSpy requests stay at least 60 seconds apart, so there each wait is 60 seconds. After the fourth failure the run stops with the `requests` exception. A run without a RAWG key stops this way with HTTP 401. A reply that is not JSON raises at once. Run the command again to continue.
 
 With `--enrich`, a details request is sent 5 times, 60 seconds apart, after a network error, a 403, a 429 or a 5xx status. Then the harvester saves the games of the page that are finished, and asks again from the first unfinished game. When that game still gets no answer, the run stops with `RuntimeError`. The next run starts at the same game.
 
