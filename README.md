@@ -1,42 +1,50 @@
 # pygames
+<!-- agent-hint
+covers: what pygames is, how to install it and one first run
+source: pygames/harvest/__init__.py, pyproject.toml
+generated: no
+verify: python ../.github/scripts/check_examples.py
+see: docs/index.md
+-->
 
-2 video-game catalog bulk harvesters grouped onto the
-[harvestkit](https://github.com/LeMetadatarr/harvestkit) resumable-harvest
-engine. Extracted from [metadatarr](https://github.com/TigreGotico/metadatarr)'s
-scraper collection into its own standalone package.
+pygames harvests video-game catalogs into JSONL files. It has two harvesters:
 
-## Sources
+| Harvester | Source | Key |
+| :--- | :--- | :--- |
+| `steam_games` | The game list of [SteamSpy](https://steamspy.com), with optional details from the Steam store | None |
+| `rawg_games` | The game list of [RAWG](https://rawg.io/apidocs) | `RAWG_KEY` |
 
-| Scraper | Registry name | Source |
-| --- | --- | --- |
-| `steam_games` | `steam_games` | SteamSpy full catalog |
-| `rawg_games` | `rawg_games` | RAWG games database (requires `RAWG_KEY`) |
+It is not a client for single queries. It has no call to search for one game. The `pygames` library for writing games is a different project.
+
+You are responsible for the terms of [SteamSpy](https://steamspy.com/about), [Steam](https://store.steampowered.com/subscriber_agreement/) and [RAWG](https://rawg.io/apidocs).
 
 ## Install
 
-```bash
-pip install pygames
-# or, for the HuggingFace publisher (via harvestkit):
-pip install "pygames[hf]"
-# or, for Cloudflare-guarded sources:
-pip install "pygames[stealth]"
-```
-
-## Usage
+You need Python 3.11 or later. Install from a clone. Do not install `pygames` from PyPI: that is the other project.
 
 ```bash
-# list every registered scraper
-pygames-harvest --list
-
-# harvest one source (resumable — safe to Ctrl-C and rerun)
-pygames-harvest steam_games --output ~/.cache/metadatarr/scrapers/
+git clone https://github.com/LeMetadatarr/pygames
+cd pygames
+uv venv
+source .venv/bin/activate
+uv pip install --prerelease=allow .
 ```
 
-Every scraper is a `harvestkit.engine.Source` subclass: checkpoint/dedup/
-pagination/throttle are handled by the shared engine, each module only
-answers `initial_cursor()` and `fetch(cursor)`. See
-[harvestkit](https://github.com/LeMetadatarr/harvestkit) for the full engine
-API.
+## Quickstart
+
+This command reads one page of SteamSpy, then stops.
+
+```bash
+pygames-harvest steam_games --output data --limit 1
+```
+
+## Documentation
+
+| Page | What you get there |
+| :--- | :--- |
+| [Documentation index](docs/index.md) | The reading order |
+| [Run a harvest](docs/harvest.md) | Commands, options, rate limits, resume, errors and publication |
+| [Dataset fields](docs/dataset.md) | The fields of each row |
 
 ## License
 
